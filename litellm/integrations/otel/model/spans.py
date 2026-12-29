@@ -393,6 +393,7 @@ _PRISMA_MODELS: Final[frozenset[str]] = frozenset(
         "LiteLLM_SubscriptionAccountTable",
         "LiteLLM_Role",
         "LiteLLM_RoleAssignment",
+        "LiteLLM_KeyRole",
         "LiteLLM_LensSignalConfig",
         "LiteLLM_LensTraceSignal",
     )

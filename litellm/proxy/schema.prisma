@@ -586,6 +586,7 @@ model LiteLLM_Role {
   created_by  String
   updated_at  DateTime @default(now())
   updated_by  String
+  keys        LiteLLM_KeyRole[]
 }
 
 // role_id may name a built-in role, so it has no foreign key to LiteLLM_Role.
@@ -597,6 +598,19 @@ model LiteLLM_RoleAssignment {
   user        LiteLLM_UserTable @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
 
   @@id([user_id, role_id])
+  @@index([role_id])
+}
+
+// The roles an API key holds itself. They never come from its owner.
+model LiteLLM_KeyRole {
+  token       String
+  role_id     String
+  assigned_by String
+  created_at  DateTime                  @default(now())
+  key         LiteLLM_VerificationToken @relation(fields: [token], references: [token], onDelete: Cascade)
+  role        LiteLLM_Role              @relation(fields: [role_id], references: [role_id], onDelete: Restrict)
+
+  @@id([token, role_id])
   @@index([role_id])
 }
 
@@ -828,6 +842,7 @@ model LiteLLM_VerificationToken {
     litellm_project_table LiteLLM_ProjectTable?   @relation(fields: [project_id], references: [project_id])
     object_permission LiteLLM_ObjectPermissionTable?   @relation(fields: [object_permission_id], references: [object_permission_id])
     jwt_key_mappings LiteLLM_JWTKeyMapping[]
+    roles LiteLLM_KeyRole[] @ignore
 
     // SELECT COUNT(*) FROM (SELECT "public"."LiteLLM_VerificationToken"."token" FROM "public"."LiteLLM_VerificationToken" WHERE ("public"."LiteLLM_VerificationToken"."user_id" = $1 AND ("public"."LiteLLM_VerificationToken"."team_id" IS NULL OR "public"."LiteLLM_VerificationToken"."team_id" <> $2)) OFFSET $3 ) AS "sub"
     // SELECT ... FROM "public"."LiteLLM_VerificationToken" WHERE "public"."LiteLLM_VerificationToken"."user_id" = $1 OFFSET $2
